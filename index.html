@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>RIFTBURN — Cinder Gate</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <canvas
+      id="chart"
+      width="1920"
+      height="1080"
+      aria-label="Meridian map. F for local view, WASD to pan, Space to mark, R to cycle routes, Tab to return."
+      hidden
+    ></canvas>
+    <div id="shade"></div>
+    <div id="hud" hidden>
+      <div id="stage"></div>
+      <div id="objective"></div>
+      <div id="surge"></div>
+      <div id="sunClock" hidden aria-label="Overdrive">
+        <svg viewBox="-110 -21 220 42" aria-hidden="true">
+          <defs>
+            <path id="sunWing" d="M18 -6L106 -14 93 -6 22 0ZM21 2L83 -3 70 3 19 6ZM18 8L59 6 46 10 14 12Z" />
+          </defs>
+          <g fill="#221426" stroke="#351c16" stroke-width="2">
+            <use href="#sunWing" />
+            <use href="#sunWing" transform="scale(-1 1)" />
+          </g>
+          <g fill="currentColor" class="sunFill">
+            <use href="#sunWing" />
+            <use href="#sunWing" transform="scale(-1 1)" />
+          </g>
+          <path
+            fill="currentColor"
+            d="M0 -21L6 -15 14 -14 15 -6 21 0 15 6 14 14 6 15 0 21 -6 15 -14 14 -15 6 -21 0 -15 -6 -14 -14 -6 -15Z"
+          />
+          <circle r="14.5" fill="#190f16" />
+          <text id="sunSeconds" text-anchor="middle" fill="#fff4d1" y="6"></text>
+        </svg>
+      </div>
+      <div id="gateTurn" hidden aria-hidden="true">
+        <svg viewBox="0 0 64 48">
+          <path fill="#130f19" stroke="currentColor" stroke-width="2" d="M4 24L24 4H59L42 24 59 44H24Z"/>
+          <path fill="currentColor" d="M10 24L25 9H35L21 24 35 39H25ZM28 24L41 10H50L37 24 50 38H41Z"/>
+        </svg>
+      </div>
+      <div id="bearing" hidden>
+        <svg viewBox="0 0 32 32" width="32" height="32">
+          <circle cx="16" cy="16" r="15" fill="#060911bc" stroke="currentColor" />
+          <path id="needle" d="M16 4L24 25 16 21 8 25Z" fill="currentColor" /></svg
+        ><span id="destination"></span>
+      </div>
+      <div id="stats"></div>
+      <div id="chain"></div>
+      <div id="notice"></div>
+      <div id="compass">▲</div>
+      <div id="meter"><div id="dash"></div></div>
+      <div id="plume" hidden aria-label="Gale Wings">
+        <svg viewBox="0 0 42 23" fill="currentColor">
+          <path id="feathers" d="M0 1 Q13 3 19 10 L17 20 L10 15 L14 15 L5 9 L12 10 Z" />
+          <use href="#feathers" transform="translate(42 0) scale(-1 1)" />
+          <path d="M21 5 L24 11 L21 21 L18 11 Z" />
+        </svg>
+        <kbd hidden>SPACE</kbd>
+      </div>
+      <div id="loftCue" hidden aria-label="Dash to the Bell Loft">
+        <svg viewBox="-32 -10 64 20" fill="currentColor">
+          <path
+            d="M-31 -6L-7 -4 0 -9 7 -4 31 -6 21 0 7 0 0 -5 -7 0 -21 0ZM-19 2L-6 2 0 -2 6 2 19 2 12 6 6 6 0 2 -6 6 -12 6Z"
+          /></svg
+        ><kbd>SHIFT</kbd>
+      </div>
+      <div id="paddleCue" hidden aria-label="Turn toward the gallery">
+        <svg viewBox="-42 -24 84 48" fill="currentColor">
+          <circle r="19" fill="#100f1ee0" stroke="currentColor" stroke-width="1.5" />
+          <path
+            d="M20 -6L42 -12 32 -2 27 -1 33 0 23 8 19 8ZM-20 -6L-42 -12 -32 -2 -27 -1 -33 0 -23 8 -19 8Z"
+          />
+          <path id="paddleNeedle" d="M0 -15L10 11 0 6 -10 11Z" />
+        </svg>
+        <span hidden><kbd>W</kbd> <kbd>SPACE</kbd></span>
+      </div>
+      <div id="cross">＋</div>
+      <svg id="reflectClock" viewBox="0 0 100 100" aria-label="Skyglass reflection" style="display: none">
+        <path d="M17 33L7 29 18 47 24 48 M83 33L93 29 82 47 76 48" fill="#ffcd69" />
+        <path d="M17 38A35 35 0 0 0 83 38" stroke="#142235" fill="none" stroke-width="5" />
+        <path
+          d="M17 38A35 35 0 0 0 83 38"
+          stroke="#62faff"
+          fill="none"
+          stroke-width="3"
+          pathLength="100"
+          stroke-dasharray="100"
+        />
+      </svg>
+      <div id="hit">
+        <svg viewBox="0 0 40 40">
+          <path
+            d="M1 4L4 1 14 13 13 14ZM26 13L36 1 39 4 27 14ZM1 36L13 26 14 27 4 39ZM26 27L27 26 39 36 36 39Z"
+          />
+        </svg>
+      </div>
+      <div id="hp"></div>
+      <div id="arsenal"></div>
+      <div id="ammo"></div>
+      <div id="airburst" hidden></div>
+      <div id="catchLock" hidden aria-hidden="true">
+        <svg viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="2.6">
+          <g class="warhead" stroke-width="1.5">
+            <path class="fins" d="M-21 -6L-16 0L-21 6M21 -6L16 0L21 6"/>
+            <g class="targets" stroke-width="1.2">
+              <path d="M0 -29L3 -25L0 -21L-3 -25Z"/>
+              <path d="M-8 -27L-5 -23L-8 -19L-11 -23Z"/>
+              <path d="M8 -27L11 -23L8 -19L5 -23Z"/>
+            </g>
+          </g>
+          <path d="M-19 -5L-15 -15L-5 -19M5 -19L15 -15L19 -5M19 5L15 15L5 19M-5 19L-15 15L-19 5" />
+          <path fill="currentColor" stroke="none" d="M-10 -10L2 0L-10 10L-6 0ZM1 -10L13 0L1 10L5 0Z" />
+        </svg>
+      </div>
+      <div id="boss"></div>
+      <div id="sunDash" hidden><kbd>SHIFT</kbd></div>
+      <div id="hurt"></div>
+    </div>
+    <section id="results" hidden aria-label="Run results"></section>
+    <main id="menu">
+      <div id="front">
+        <div id="eyebrow"><i>◆</i> EPISODE 01 &nbsp; / &nbsp; CINDER GATE</div>
+        <svg id="logo" viewBox="0 0 712 158" fill-rule="evenodd">
+          <defs>
+            <mask id="dist">
+              <rect width="100%" height="100%" fill="white" />
+              <path id="dust" fill="black" />
+            </mask>
+          </defs>
+          <g transform="translate(36 5) skewX(-13)" mask="url(#dist)">
+            <path id="R" d="M0 0H70L88 18V69L72 85L91 138L52 132L36 91H33V141L0 150ZM33 29V63H54V29Z" />
+            <path
+              d="M95 0H130V129L95 137ZM138 0H220V31H173V52H210L204 81H173V123L138 128ZM224 0H312V31H286V115L251 119V31H224Z"
+            />
+            <g fill="#ff501b">
+              <path
+                d="M321 0H392L408 16V48L395 61L409 73V106L393 119L321 115ZM355 26V48H374V26ZM355 71V91H375V71Z"
+              />
+              <path d="M415 0H449V94H468V0H502V110L486 128L431 122L415 107Z" />
+              <use href="#R" x="509" transform="translate(0 0) scale(1 .96)" />
+              <path d="M605 0H637L658 65V0H690V150L656 143L636 81V139L605 134Z" />
+            </g>
+          </g>
+        </svg>
+        <div id="overview"></div>
+        <div id="summary"></div>
+        <button id="play"><span class="arrow"></span><b>START RUN</b></button>
+        <button id="continue" hidden></button>
+        <button id="third">III / SUNKEN MERIDIAN</button>
+        <button id="change">❖ &nbsp; PLAY RIMEFALL</button>
+        <button id="options">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 6H23M1 17H23" />
+            <path stroke-width="5" d="M8 2V10M16 13V21" /></svg
+          >CONTROLS & SOUND
+        </button>
+      </div>
+      <section id="panel" hidden>
+        <h1>CONTROLS & SOUND</h1>
+        <p>Move <b>W A S D</b></p>
+        <p>Jump / bunny hop <b>SPACE</b></p>
+        <p>Dash <b>SHIFT</b></p>
+        <p>Aim / fire <b>MOUSE / LMB</b></p>
+        <p>Weapon special <b>RMB</b></p>
+        <p>Weapon / quick swap <b>1 – 4 / WHEEL / Q</b></p>
+        <p>Map / cycle routes<b>TAB / R</b></p>
+        <p>Warp after Warden <b>E</b></p>
+        <p>Pause / save bug report <b>ESC / F8</b></p>
+        <label
+          >Crosshair<select id="sights">
+            <option value="weapon">Weapon sights</option>
+            <option value="dot">Dot</option>
+            <option value="classic">Classic</option>
+          </select></label
+        >
+        <label>Field of view<input id="fov" type="range" min="60" max="102" value="69" /></label>
+        <label>Camera motion<input id="motion" type="range" min="0" max="100" value="75" /></label>
+        <label>Look speed<input id="speed" type="range" min="2" max="30" value="10" /></label>
+        <label>Music<input id="music" type="range" value="42" /></label>
+        <label>Effects<input id="sfx" type="range" value="65" /></label>
+        <label
+          >Reflections<select id="reflection">
+            <option value="full">High</option>
+            <option value="low">Low</option>
+          </select></label
+        >
+        <label
+          >Threat cues<select id="warnings">
+            <option value="all">Incoming + hits</option>
+            <option value="hits">Hits only</option>
+            <option value="off">Off</option>
+          </select></label
+        >
+        <button id="back">❮ &nbsp; BACK</button>
+      </section>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

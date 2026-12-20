@@ -1,0 +1,23 @@
+{
+  "name": "riftburn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node offline.mjs",
+    "pages": "npm run build && node pages.mjs",
+    "preview": "vite preview",
+    "test": "node --test geometry.test.mjs movement.test.mjs meridian.test.mjs voices.test.mjs warnings.test.mjs look.test.mjs playClock.test.mjs && node test.mjs && node pilgrimage.mjs",
+    "smoke": "node capture.mjs",
+    "offline": "node check-offline.mjs",
+    "results": "node review-ui.mjs"
+  },
+  "dependencies": {
+    "three": "^0.171.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.51",
+    "prettier": "^3.5.3",
+    "vite": "^6.4.6"
+  }
+}
